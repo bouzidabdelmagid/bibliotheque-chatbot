@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+
+{% block title %}Livres — Bibliothèque IA{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Page header ─────────────────────────────────────── */
+.page-header h2 {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #111;
+    letter-spacing: -0.02em;
+}
+.page-header p { font-size: 0.83rem; color: #9ca3af; margin: 0; }
+
+/* ── Search bar ─────────────────────────────────────── */
+.search-bar .input-group-text {
+    background: #fff;
+    border-right: none;
+    color: #9ca3af;
+}
+.search-bar .form-control {
+    border-left: none;
+    box-shadow: none !important;
+}
+.search-bar .form-control:focus { border-color: #d1d5db; }
+.search-bar .form-select:focus  { border-color: #d1d5db; box-shadow: none; }
+
+/* ── Book card ──────────────────────────────────────── */
+.book-card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.06);
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+    background: #fff;
+    overflow: hidden;
+}
+.book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 36px rgba(0,0,0,0.13);
+}
+
+/* Cover area — dark bg so full cover is always visible */
+.book-cover {
+    position: relative;
+    height: 220px;
+    background: #141824;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.book-cover img {
+    height: 100%;
+    width: 100%;
+    object-fit: contain;   /* shows full cover, no cropping */
+    padding: 10px;
+    transition: transform 0.3s ease;
+}
+.book-card:hover .book-cover img { transform: scale(1.03); }
+
+.book-cover-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255,255,255,0.2);
+}
+.book-cover-placeholder i     { font-size: 2.8rem; }
+.book-cover-placeholder small {
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+/* Badges overlaid on cover */
+.cover-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+.cover-badge.disponible { background: rgba(22,163,74,0.92);  color: #fff; }
+.cover-badge.emprunte   { background: rgba(220,38,38,0.92);  color: #fff; }
+.cover-badge.reserve    { background: rgba(202,138,4,0.95);  color: #fff; }
+
+.cat-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    background: rgba(0,0,0,0.5);
+    color: rgba(255,255,255,0.85);
+    padding: 4px 10px;
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+}
+
+/* Card body */
+.book-card .card-body { padding: 1rem 1.15rem 0.4rem; }
+
+.book-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 0.35rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.book-meta {
+    font-size: 0.77rem;
+    color: #64748b;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 2px;
+}
+.book-desc {
+    font-size: 0.77rem;
+    color: #94a3b8;
+    margin-top: 0.5rem;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Card footer */
+.book-card .card-footer {
+    background: transparent;
+    border-top: 1px solid #f1f5f9;
+    padding: 0.7rem 1.15rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.qty-text {
+    font-size: 0.73rem;
+    color: #94a3b8;
+}
+.btn-detail {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: #0f172a;
+    color: #fff;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.2s;
+}
+.btn-detail:hover { background: #334155; color: #fff; }
+
+/* Empty state */
+.empty-state i { font-size: 3.5rem; color: #cbd5e1; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-end mb-4 page-header">
+    <div>
+        <h2><i class="bi bi-collection me-2"></i>Catalogue</h2>
+        <p>{{ count }} livre(s) trouvé(s)</p>
+    </div>
+</div>
+
+<!-- Search & Filter -->
+<div class="card mb-4 p-3 search-bar">
+    <form method="GET" class="row g-3 align-items-center">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="q" class="form-control"
+                       placeholder="Rechercher par titre, auteur..."
+                       value="{{ query }}">
+            </div>
+        </div>
+        <div class="col-md-4">
+            <select name="categorie" class="form-select">
+                <option value="">Toutes les catégories</option>
+                {% for value, label in categories %}
+                <option value="{{ value }}" {% if categorie == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> Filtrer
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Books Grid -->
+{% if books %}
+<div class="row row-cols-1 row-cols-md-3 g-3">
+    {% for book in books %}
+    <div class="col">
+        <div class="book-card card h-100">
+
+            <!-- Cover -->
+            <div class="book-cover">
+                <span class="cat-badge">{{ book.categorie_display }}</span>
+
+                {% if book.statut == 'disponible' %}
+                    <span class="cover-badge disponible">
+                        <i class="bi bi-check-circle-fill me-1"></i>Disponible
+                    </span>
+                {% elif book.statut == 'emprunté' %}
+                    <span class="cover-badge emprunte">
+                        <i class="bi bi-x-circle-fill me-1"></i>Emprunté
+                    </span>
+                {% else %}
+                    <span class="cover-badge reserve">
+                        <i class="bi bi-clock-fill me-1"></i>Réservé
+                    </span>
+                {% endif %}
+
+                {% if book.cover_url %}
+                    <img src="{{ book.cover_url }}" alt="{{ book.titre }}"
+                         onerror="this.style.display='none';
+                                  this.nextElementSibling.style.display='flex'">
+                    <div class="book-cover-placeholder" style="display:none;">
+                        <i class="bi bi-book-half"></i>
+                        <small>Couverture indisponible</small>
+                    </div>
+                {% else %}
+                    <div class="book-cover-placeholder">
+                        <i class="bi bi-book-half"></i>
+                        <small>Pas de couverture</small>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Body -->
+            <div class="card-body">
+                <div class="book-title">{{ book.titre }}</div>
+                <div class="book-meta">
+                    <i class="bi bi-person"></i> {{ book.auteur }}
+                </div>
+                <div class="book-meta">
+                    <i class="bi bi-calendar3"></i> {{ book.annee_publication }}
+                </div>
+                {% if book.description %}
+                <div class="book-desc">{{ book.description }}</div>
+                {% endif %}
+            </div>
+
+            <!-- Footer -->
+            <div class="card-footer">
+                <span class="qty-text">
+                    <i class="bi bi-stack"></i> {{ book.quantite_disponible }} exemplaire(s)
+                </span>
+                <a href="{% url 'book_detail' book.id %}" class="btn-detail">
+                    Voir <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="text-center py-5 empty-state">
+    <i class="bi bi-search d-block mb-3"></i>
+    <h5 class="text-muted fw-semibold">Aucun livre trouvé</h5>
+    <p class="text-muted small">Essayez avec d'autres mots-clés</p>
+    <a href="{% url 'books_list' %}" class="btn btn-primary mt-2">
+        <i class="bi bi-arrow-left me-1"></i>Voir tous les livres
+    </a>
+</div>
+{% endif %}
+
+{% endblock %}

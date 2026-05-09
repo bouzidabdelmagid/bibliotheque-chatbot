@@ -1,0 +1,21 @@
+# Environnement virtuel
+venv/
+
+# IMPORTANT : Variables sensibles
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django
+*.log
+
+# VS Code
+.vscode/
+
+# Windows
+Thumbs.db
+Desktop.ini

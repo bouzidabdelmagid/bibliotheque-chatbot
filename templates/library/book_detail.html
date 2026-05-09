@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.titre }} — Bibliothèque IA{% endblock %}
+
+{% block content %}
+
+<div class="mb-3">
+    <a href="{% url 'books_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Retour aux livres
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card p-4">
+            <div class="row">
+                <!-- Couverture -->
+                <div class="col-md-3 text-center">
+                    {% if book.cover_url %}
+                        <img src="{{ book.cover_url }}"
+                             alt="{{ book.titre }}"
+                             style="max-height: 220px; width: 100%;
+                                    object-fit: cover; border-radius: 8px;
+                                    box-shadow: 0 4px 15px rgba(0,0,0,0.2);"
+                             onerror="this.style.display='none';
+                                      this.nextElementSibling.style.display='block'">
+                        <i class="bi bi-book"
+                           style="font-size: 6rem; color: #667eea; display: none;"></i>
+                    {% else %}
+                        <i class="bi bi-book"
+                           style="font-size: 6rem; color: #667eea;"></i>
+                    {% endif %}
+
+                    <div class="mt-2">
+                        {% if book.statut == 'disponible' %}
+                            <span class="badge badge-disponible fs-6">
+                                <i class="bi bi-check-circle"></i> Disponible
+                            </span>
+                        {% elif book.statut == 'emprunté' %}
+                            <span class="badge badge-emprunte fs-6">
+                                <i class="bi bi-x-circle"></i> Emprunté
+                            </span>
+                        {% else %}
+                            <span class="badge badge-reserve fs-6">
+                                <i class="bi bi-clock"></i> Réservé
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Détails -->
+                <div class="col-md-9">
+                    <h2 class="fw-bold">{{ book.titre }}</h2>
+                    <h5 class="text-muted mb-3">{{ book.auteur }}</h5>
+
+                    <table class="table table-borderless">
+                        <tr>
+                            <td class="text-muted fw-semibold">
+                                <i class="bi bi-tag"></i> Catégorie
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    {{ book.categorie_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-semibold">
+                                <i class="bi bi-calendar"></i> Année
+                            </td>
+                            <td>{{ book.annee_publication }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-semibold">
+                                <i class="bi bi-stack"></i> Exemplaires
+                            </td>
+                            <td>
+                                <strong>{{ book.quantite_disponible }}</strong>
+                                disponible(s)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted fw-semibold">
+                                <i class="bi bi-calendar-plus"></i> Ajouté le
+                            </td>
+                            <td>{{ book.created_at|date:"d/m/Y" }}</td>
+                        </tr>
+                    </table>
+
+                    {% if book.description %}
+                    <hr>
+                    <h6 class="fw-bold">Description</h6>
+                    <p class="text-muted">{{ book.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="col-md-4">
+        <div class="card p-4">
+            <h5 class="fw-bold mb-3">
+                <i class="bi bi-info-circle"></i> Disponibilité
+            </h5>
+
+            {% if book.quantite_disponible > 0 %}
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <strong>{{ book.quantite_disponible }}</strong>
+                    exemplaire(s) disponible(s)
+                </div>
+            {% else %}
+                <div class="alert alert-danger">
+                    <i class="bi bi-x-circle-fill"></i>
+                    Aucun exemplaire disponible
+                </div>
+            {% endif %}
+
+            <hr>
+            <h6 class="fw-bold mb-2">
+                <i class="bi bi-robot"></i> Demander au Chatbot
+            </h6>
+            <p class="text-muted small">
+                Posez des questions sur ce livre à notre assistant IA !
+            </p>
+            <a href="{% url 'chat_view' %}" class="btn btn-primary w-100">
+                <i class="bi bi-chat-dots"></i> Ouvrir le Chatbot
+            </a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

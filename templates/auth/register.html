@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscription — Bibliothèque IA{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Auth page background ────────────────────────────── */
+.auth-page {
+    min-height: calc(100vh - 120px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 0;
+}
+
+/* ── Card ────────────────────────────────────────────── */
+.auth-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06), 0 12px 32px rgba(0,108,230,0.08);
+    padding: 2.25rem 2rem;
+    width: 100%;
+    max-width: 620px;
+}
+
+/* ── Header icon ─────────────────────────────────────── */
+.auth-icon-wrap {
+    width: 52px; height: 52px;
+    background: #e9f8ff;
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 1.35rem;
+    color: #006ce6;
+}
+.auth-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #0f172a;
+    text-align: center;
+    margin-bottom: 0.2rem;
+    letter-spacing: -0.02em;
+}
+.auth-subtitle {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    text-align: center;
+    margin-bottom: 1.75rem;
+}
+
+/* ── Divider ─────────────────────────────────────────── */
+.auth-section-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.9rem;
+    margin-top: 0.5rem;
+}
+.auth-section-label::before,
+.auth-section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #f1f5f9;
+}
+
+/* ── Form fields ─────────────────────────────────────── */
+.auth-label {
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.auth-input {
+    width: 100%;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-size: 0.855rem;
+    color: #0f172a;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.auth-input::placeholder { color: #94a3b8; }
+.auth-input:focus {
+    border-color: #6bd4ff;
+    background: #e9f8ff;
+    box-shadow: 0 0 0 3px rgba(0,108,230,0.09);
+}
+
+/* Password group */
+.pwd-group { position: relative; }
+.pwd-group .auth-input { padding-right: 40px; }
+.pwd-toggle {
+    position: absolute;
+    right: 11px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: #94a3b8; cursor: pointer;
+    font-size: 0.9rem; padding: 0;
+    display: flex; align-items: center;
+    transition: color 0.2s;
+}
+.pwd-toggle:hover { color: #006ce6; }
+
+/* ── Link ────────────────────────────────────────────── */
+.auth-link {
+    font-size: 0.8rem;
+    color: #64748b;
+}
+.auth-link a {
+    color: #006ce6;
+    font-weight: 600;
+    text-decoration: none;
+}
+.auth-link a:hover { text-decoration: underline; }
+
+/* ── Submit button ───────────────────────────────────── */
+.auth-btn {
+    width: 100%;
+    background: #006ce6;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background 0.2s, box-shadow 0.2s;
+    margin-top: 1.2rem;
+}
+.auth-btn:hover {
+    background: #0058c7;
+    box-shadow: 0 4px 14px rgba(0,108,230,0.28);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+
+        <!-- Header -->
+        <div class="auth-icon-wrap">
+            <i class="bi bi-person-plus"></i>
+        </div>
+        <div class="auth-title">Créer un compte</div>
+        <div class="auth-subtitle">Rejoignez la Bibliothèque Intelligente</div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <!-- Identité -->
+            <div class="auth-section-label">Identité</div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="auth-label">
+                        <i class="bi bi-person"></i> Nom d'utilisateur
+                    </label>
+                    <input type="text"
+                           name="username"
+                           class="auth-input"
+                           placeholder="username"
+                           required>
+                </div>
+                <div class="col-md-6">
+                    <label class="auth-label">
+                        <i class="bi bi-person-badge"></i> Nom complet
+                    </label>
+                    <input type="text"
+                           name="full_name"
+                           class="auth-input"
+                           placeholder="Prénom Nom">
+                </div>
+            </div>
+
+            <!-- Contact -->
+            <div class="auth-section-label">Contact</div>
+            <div class="mb-3">
+                <label class="auth-label">
+                    <i class="bi bi-envelope"></i> Email
+                </label>
+                <input type="email"
+                       name="email"
+                       class="auth-input"
+                       placeholder="votre@email.com"
+                       required>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="auth-label">
+                        <i class="bi bi-telephone"></i> Téléphone
+                    </label>
+                    <input type="text"
+                           name="phone"
+                           class="auth-input"
+                           placeholder="0612345678">
+                </div>
+                <div class="col-md-6">
+                    <label class="auth-label">
+                        <i class="bi bi-geo-alt"></i> Adresse
+                    </label>
+                    <input type="text"
+                           name="address"
+                           class="auth-input"
+                           placeholder="Tunis, Tunisie">
+                </div>
+            </div>
+
+            <!-- Sécurité -->
+            <div class="auth-section-label">Sécurité</div>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label class="auth-label">
+                        <i class="bi bi-lock"></i> Mot de passe
+                    </label>
+                    <div class="pwd-group">
+                        <input type="password"
+                               name="password"
+                               id="password"
+                               class="auth-input"
+                               placeholder="••••••••"
+                               required>
+                        <button type="button" class="pwd-toggle"
+                                onclick="togglePassword('password','eye1')">
+                            <i class="bi bi-eye" id="eye1"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="auth-label">
+                        <i class="bi bi-lock-fill"></i> Confirmer
+                    </label>
+                    <div class="pwd-group">
+                        <input type="password"
+                               name="password2"
+                               id="password2"
+                               class="auth-input"
+                               placeholder="••••••••"
+                               required>
+                        <button type="button" class="pwd-toggle"
+                                onclick="togglePassword('password2','eye2')">
+                            <i class="bi bi-eye" id="eye2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Link -->
+            <div class="auth-link">
+                Déjà un compte ? <a href="{% url 'login_view' %}">Se connecter</a>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="auth-btn">
+                <i class="bi bi-person-check"></i> Créer mon compte
+            </button>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePassword(fieldId, iconId) {
+    const pwd = document.getElementById(fieldId);
+    const icon = document.getElementById(iconId);
+    if (pwd.type === 'password') {
+        pwd.type = 'text';
+        icon.className = 'bi bi-eye-slash';
+    } else {
+        pwd.type = 'password';
+        icon.className = 'bi bi-eye';
+    }
+}
+</script>
+{% endblock %}
