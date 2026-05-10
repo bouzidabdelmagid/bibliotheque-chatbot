@@ -13,6 +13,17 @@ def get_auth_headers(request):
     return {}
 
 
+def login_required_session(request):
+    """Vérifie si l'utilisateur est connecté"""
+    if not request.session.get('user_id'):
+        messages.warning(
+            request,
+            'Vous devez vous connecter pour accéder à cette page.'
+        )
+        return False
+    return True
+
+
 # ─── AUTH VIEWS ─────────────────────────────────────────────
 
 def login_view(request):
@@ -31,11 +42,9 @@ def login_view(request):
 
             if response.status_code == 200:
                 data = response.json()
-                # Sauvegarde dans la session
                 request.session['access_token'] = data['access']
                 request.session['refresh_token'] = data['refresh']
 
-                # Récupère le profil
                 profile_response = requests.get(
                     f'{BASE_URL}/auth/profile/',
                     headers={'Authorization': f'Bearer {data["access"]}'}
@@ -47,11 +56,17 @@ def login_view(request):
                     request.session['email'] = profile['email']
                     request.session['role'] = profile['role']
 
-                messages.success(request, f'Bienvenue {request.session["username"]} !')
+                messages.success(
+                    request,
+                    f'Bienvenue {request.session["username"]} !'
+                )
                 return redirect('books_list')
             else:
-                messages.error(request, 'Email ou mot de passe incorrect.')
-        except Exception as e:
+                messages.error(
+                    request,
+                    'Email ou mot de passe incorrect.'
+                )
+        except Exception:
             messages.error(request, 'Erreur de connexion au serveur.')
 
     return render(request, 'auth/login.html')
@@ -73,10 +88,15 @@ def register_view(request):
         }
 
         try:
-            response = requests.post(f'{BASE_URL}/auth/register/', json=data)
+            response = requests.post(
+                f'{BASE_URL}/auth/register/', json=data
+            )
 
             if response.status_code == 201:
-                messages.success(request, 'Compte créé avec succès ! Connectez-vous.')
+                messages.success(
+                    request,
+                    'Compte créé avec succès ! Connectez-vous.'
+                )
                 return redirect('login_view')
             else:
                 errors = response.json()
@@ -107,9 +127,12 @@ def logout_view(request):
     return redirect('login_view')
 
 
-# ─── LIBRARY VIEWS ──────────────────────────────────────────
+# ─── LIBRARY VIEWS (Connexion obligatoire) ──────────────────
 
 def books_list(request):
+    if not login_required_session(request):
+        return redirect('login_view')
+
     query = request.GET.get('q', '')
     categorie = request.GET.get('categorie', '')
 
@@ -120,7 +143,10 @@ def books_list(request):
                 params['q'] = query
             if categorie:
                 params['categorie'] = categorie
-            response = requests.get(f'{BASE_URL}/library/books/search/', params=params)
+            response = requests.get(
+                f'{BASE_URL}/library/books/search/',
+                params=params
+            )
         else:
             response = requests.get(f'{BASE_URL}/library/books/')
 
@@ -152,6 +178,9 @@ def books_list(request):
 
 
 def book_detail(request, pk):
+    if not login_required_session(request):
+        return redirect('login_view')
+
     try:
         response = requests.get(f'{BASE_URL}/library/books/{pk}/')
         if response.status_code == 200:
@@ -166,17 +195,23 @@ def book_detail(request, pk):
     return render(request, 'library/book_detail.html', {'book': book})
 
 
-# ─── CHATBOT VIEW ───────────────────────────────────────────
+# ─── CHATBOT VIEW (Connexion obligatoire) ───────────────────
 
 def chat_view(request):
+    if not login_required_session(request):
+        return redirect('login_view')
+
     return render(request, 'chatbot/chat.html')
 
 
 # ─── DASHBOARD VIEWS (Admin only) ───────────────────────────
 
 def dashboard_books(request):
+    if not login_required_session(request):
+        return redirect('login_view')
+
     if request.session.get('role') != 'admin':
-        messages.error(request, 'Accès refusé.')
+        messages.error(request, 'Accès refusé. Admins seulement.')
         return redirect('books_list')
 
     try:
@@ -201,8 +236,11 @@ def dashboard_books(request):
 
 
 def dashboard_users(request):
+    if not login_required_session(request):
+        return redirect('login_view')
+
     if request.session.get('role') != 'admin':
-        messages.error(request, 'Accès refusé.')
+        messages.error(request, 'Accès refusé. Admins seulement.')
         return redirect('books_list')
 
     try:
